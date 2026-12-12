@@ -394,7 +394,7 @@ ul.tl li{display:flex;gap:10px;align-items:baseline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="../theme.js"></script><link rel="stylesheet" href="../revision-pages.css"><script src="../quiz-drag.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="../revision-filters.js"></script><script src="../theme.js"></script><link rel="stylesheet" href="../revision-pages.css"><script src="../quiz-drag.js"></script>
 <div class="app">
   <aside class="rail">
     <div class="brand">
@@ -1680,28 +1680,82 @@ function drawTerms() {
   </article>`).join("") : `<div class="empty">Aucune notion ne correspond. Essaie un autre mot.</div>`;
 }
 
+const topicIndex = createTopicIndex();
+// Rattachements des notions, distinctions, questions, cartes et exercices aux unités du cours.
+topicIndex.add("v1",
+  "type-guerre", "interetatique", "conventionnelle", "classique", "modalite", "reguliere", "guerilla", "conscription", "terre-brulee", "reelle", "absolue", "ascension", "brouillard", "duel", "continuation", "cameleon", "etatique",
+  "inter-intra", "conv-irr", "reelle-absolue", "absolue-aneant",
+  "df2", "df9", "dt1", "dt2", "dt8", "dt9", "dt11", "ps1", "ps4", "ps5", "ps8", "ps9", "ps10", "cp1", "cp2", "cp11", "cp12", "cp16", "cp17", "ds4", "ds5", "ds12", "ds13", "ex1", "ex10",
+  "c1", "c6", "c7", "c8", "c9", "c10", "c11", "c12", "c13", "c21", "c37", "c38",
+  "b1", "b2", "a1", "a3",
+  "pair:Guerre conventionnelle", "pair:Guérilla", "pair:Terre brûlée", "pair:Ascension aux extrêmes");
+topicIndex.add("v2",
+  "type-guerre", "interetatique", "intraetatique", "conventionnelle", "civile", "froide", "chaude", "peripherie", "aneantissement", "modalite", "reguliere", "irreguliere", "asymetrique", "guerilla", "terrorisme", "dissuasion", "distance", "etatique", "non-etatique", "rebelle", "milice", "org-terroriste", "cartel", "smp", "enjeu-national", "enjeu-transnational", "destatisation",
+  "inter-intra", "conv-irr", "irr-asym", "absolue-aneant", "froide-chaude",
+  "df1", "df4", "df7", "df8", "df9", "df11", "dt3", "dt4", "dt8", "ps7", "cp2", "cp3", "cp13", "cp18", "ds1", "ds2", "ds3", "ds4", "ds8", "ds11", "ds12", "ds13", "ex1", "ex2", "ex3", "ex6", "ex7", "ex8", "ex12", "ex13",
+  "c2", "c14", "c15", "c16", "c17", "c18", "c19", "c20", "c21",
+  "b1", "b2", "b5", "a1", "a3", "a5",
+  "pair:Guerre d'anéantissement", "pair:Dissuasion nucléaire", "pair:Guerre de périphérie", "pair:Terrorisme", "pair:Société militaire privée", "pair:Guerre intraétatique");
+topicIndex.add("v3",
+  "souverainete", "integrite", "equilibre", "westphalien", "paix-perpetuelle",
+  "equi-secu",
+  "df3", "dt1", "dt3", "dt6", "dt8", "ps2", "ps5", "ps11", "ps12", "cp10", "cp15", "cp16", "ds6", "ds7", "ds9", "ex9",
+  "c3", "c22", "c23", "c24", "c25", "c37",
+  "b3", "a4",
+  "pair:Équilibre des puissances", "pair:Souveraineté");
+topicIndex.add("v4",
+  "securite-collective", "supranational", "multilateralisme", "unilateralisme", "veto", "conseil-securite", "maintien-paix", "r2p",
+  "equi-secu", "multi-uni", "sdn-onu",
+  "df5", "df6", "df10", "df12", "dt1", "dt3", "dt4", "dt5", "dt7", "dt10", "ps3", "ps5", "ps6", "cp4", "cp5", "cp6", "cp7", "cp8", "cp9", "cp14", "cp15", "ds1", "ds7", "ds9", "ds10", "ex1", "ex4", "ex5", "ex11",
+  "c4", "c5", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c34", "c35", "c36", "c39", "c40",
+  "b3", "b4", "b6", "a2", "a6",
+  "pair:Sécurité collective", "pair:Unilatéralisme", "pair:Droit de veto", "pair:Limites des Casques bleus", "pair:Intégrité territoriale violée", "pair:Échec de la sécurité collective");
+EVENTS.forEach(e => topicIndex.add(e.v, e.id));
+// Ces synthèses demandent de connaître plusieurs unités à la fois.
+topicIndex.requireAll("dt1", "dt3", "dt4", "dt8", "ps5", "cp15", "cp16", "ds4", "ds7", "ds9", "ex1", "c37");
+const groups = PARTS.map(p => [String(p.n), "Axe " + p.n + " · " + p.title]);
+const topics = COURSE.map(v => ({ id: v.id, group: String(v.part), label: v.title }));
+const curriculum = { groups, topics, index: topicIndex, theme: "faire-la-guerre-faire-la-paix.html" };
+const cardFilter = createRevisionFilter(curriculum, esc);
+const quizFilter = createRevisionFilter(curriculum, esc);
+const distFilter = createRevisionFilter(curriculum, esc);
+const bacFilter = createRevisionFilter(curriculum, esc);
+const quizPool = () => ALLQ.filter(q => quizFilter.matches(q.term || q.ev || q.dist || q.id));
+const bacArguments = () => ARGS.filter(a => bacFilter.matches(a.id));
+
 /* ================= DISTINCTIONS ================= */
 const DX = { items: null, i: 0, ok: 0, ans: null };
-function newDX() { const all = []; DIST.forEach(d => d.items.forEach(it => all.push({ d, it }))); DX.items = pick(all, 8); DX.i = 0; DX.ok = 0; DX.ans = null; }
+function distinctionPool() {
+  return DIST.flatMap(d => d.items.map(it => ({ d, it, key: d.id })))
+    .filter(row => distFilter.matches(row.key));
+}
+function newDX() {
+  DX.items = pick(distinctionPool(), 8);
+  DX.i = 0; DX.ok = 0; DX.ans = null;
+}
 function rDist() {
   if (!DX.items) newDX();
+  const pairs = [...new Set(distinctionPool().map(row => row.d))];
   view.innerHTML = `<div class="wrap wide">
   <div class="head"><span class="eyebrow">Les pièges du chapitre</span><h1>Distinctions à maîtriser</h1><p>Chaque paire répond à une question différente. Lis le critère, puis entraîne-toi avec le tri express en bas de page.</p></div>
-  <div class="dgrid">${DIST.map(d => `<div class="dcard">
+  ${distFilter.controls()}
+  <div class="dgrid">${pairs.map(d => `<div class="dcard">
     <div class="pair"><div><b>${esc(d.a.t)}</b><p>${esc(d.a.d)}</p></div><span class="vsx">≠</span><div><b>${esc(d.b.t)}</b><p>${esc(d.b.d)}</p></div></div>
     <div class="foot"><div><span>Critère · </span>${esc(d.key)}</div><div><span>Exemples · </span>${esc(d.ex)}</div></div></div>`).join("")}</div>
   <section class="card" style="display:flex;flex-direction:column;gap:16px" id="dx"></section></div>`;
+  distFilter.bind(view, () => { newDX(); rDist(); });
   drawDX();
   view.onclick = e => {
     const b = e.target.closest("[data-dx]"); if (b && DX.ans === null) { const cur = DX.items[DX.i]; DX.ans = b.dataset.dx; if (DX.ans === cur.it[1]) DX.ok++; drawDX(); return; }
-    if (e.target.id === "dxNext") { DX.i++; DX.ans = null; if (DX.i >= DX.items.length) { if (DX.ok > (S.distBest || 0)) { S.distBest = DX.ok; save(); } } drawDX(); return; }
+    if (e.target.id === "dxNext") { DX.i++; DX.ans = null; if (DX.i >= DX.items.length) { if (DX.items.length === 8 && DX.ok > (S.distBest || 0)) { S.distBest = DX.ok; save(); } } drawDX(); return; }
     if (e.target.id === "dxNew") { newDX(); drawDX(); }
   };
 }
 function drawDX() {
   const box = $("#dx");
+  if (!DX.items.length) { box.innerHTML = `<div class="empty">Aucune distinction pour cette sélection.</div>`; return; }
   if (DX.i >= DX.items.length) {
-    box.innerHTML = `<span class="eyebrow">Tri express · terminé</span><div class="score">${DX.ok}/${DX.items.length}</div><p class="mute">Meilleur score : ${S.distBest || 0}/8. ${DX.ok === 8 ? "Parfait, aucune confusion." : "Relis le critère des paires où tu t'es trompé."}</p><div class="row"><button class="btn primary" id="dxNew">Nouvelle série</button></div>`;
+    box.innerHTML = `<span class="eyebrow">Tri express · terminé</span><div class="score">${DX.ok}/${DX.items.length}</div><p class="mute">${DX.items.length === 8 ? "Meilleur score : " + (S.distBest || 0) + "/8." : ""} ${DX.ok === DX.items.length ? "Parfait, aucune confusion." : "Relis le critère des paires où tu t'es trompé."}</p><div class="row"><button class="btn primary" id="dxNew">Nouvelle série</button></div>`;
     return;
   }
   const { d, it } = DX.items[DX.i];
@@ -1713,27 +1767,36 @@ function drawDX() {
 }
 
 /* ================= FLASHCARDS ================= */
-const FC = { part: "all", diff: "all", status: "all", deck: [], i: 0, flip: false, shuffled: false };
+const FC = { diff: "all", status: "all", deck: [], i: 0, flip: false, shuffled: false };
+function selectedCards() {
+  return CARDS.filter(c => cardFilter.matches(c.id.replace(/^g-/, "")) &&
+    (FC.diff === "all" || String(c.df) === FC.diff));
+}
+function cardCounts() {
+  const counts = { new: 0, revoir: 0, cours: 0, maitrise: 0 };
+  selectedCards().forEach(c => counts[S.cards[c.id] || "new"]++);
+  return counts;
+}
 function buildDeck() {
-  let d = CARDS.filter(c => (FC.part === "all" || String(c.p) === FC.part) && (FC.diff === "all" || String(c.df) === FC.diff) &&
-    (FC.status === "all" || (FC.status === "new" ? !S.cards[c.id] : S.cards[c.id] === FC.status)));
+  const d = selectedCards().filter(c => FC.status === "all" || (S.cards[c.id] || "new") === FC.status);
   FC.deck = (FC.shuffled ? shuffle(d) : d).map(c => c.id); FC.i = 0; FC.flip = false;
 }
 function rCards() {
-  if (PEND) { if (PEND.status) { FC.status = PEND.status; FC.part = "all"; FC.diff = "all"; } PEND = null; buildDeck(); }
-  if (!FC.deck.length && FC.status === "all" && FC.part === "all" && FC.diff === "all") buildDeck();
-  const p = prog(); const nNew = CARDS.length - p.cm - p.cr - p.cc;
+  if (PEND) { if (PEND.status) { FC.status = PEND.status; cardFilter.reset(); FC.diff = "all"; } PEND = null; buildDeck(); }
+  if (!FC.deck.length && FC.status === "all" && FC.diff === "all") buildDeck();
+  const counts = cardCounts();
   const chip = (k, v, l) => `<button class="chip${FC[k] === v ? " on" : ""}" data-f="${k}" data-val="${v}">${l}</button>`;
   view.innerHTML = `<div class="wrap">
   <div class="head"><span class="eyebrow">Mémorisation active</span><h1>Flashcards</h1><p>Lis la question, réponds dans ta tête, retourne la carte, puis sois honnête sur ton niveau. Raccourcis : Espace pour retourner, ← → pour naviguer, 1 · 2 · 3 pour noter.</p></div>
-  <div class="fstats"><div><b>${nNew}</b><span>jamais vues</span></div><div><b style="color:var(--ko)">${p.cr}</b><span>à revoir</span></div><div><b style="color:var(--warn)">${p.cc}</b><span>en cours</span></div><div><b style="color:var(--ok)">${p.cm}</b><span>maîtrisées</span></div></div>
+  <div class="fstats"><div><b>${counts.new}</b><span>jamais vues</span></div><div><b style="color:var(--ko)">${counts.revoir}</b><span>à revoir</span></div><div><b style="color:var(--warn)">${counts.cours}</b><span>en cours</span></div><div><b style="color:var(--ok)">${counts.maitrise}</b><span>maîtrisées</span></div></div>
   <div class="filters card">
-    <div class="row"><span>Partie</span><div class="chips">${chip("part", "all", "Toutes")}${chip("part", "1", "I · Faire la guerre")}${chip("part", "2", "II · Faire la paix")}</div></div>
+    ${cardFilter.controls()}
     <div class="row"><span>Difficulté</span><div class="chips">${chip("diff", "all", "Toutes")}${chip("diff", "1", "Facile")}${chip("diff", "2", "Moyenne")}${chip("diff", "3", "Difficile")}</div></div>
     <div class="row"><span>Statut</span><div class="chips">${chip("status", "all", "Toutes")}${chip("status", "new", "Jamais vues")}${chip("status", "revoir", "À revoir")}${chip("status", "cours", "En cours")}${chip("status", "maitrise", "Maîtrisées")}</div></div>
     <div class="row"><span>Ordre</span><button class="btn sm" id="shuf">${FC.shuffled ? "Mélangé · remélanger" : "Mélanger les cartes"}</button>${FC.shuffled ? `<button class="btn sm ghost" id="unshuf">Ordre du cours</button>` : ""}</div>
   </div>
   <div id="stage" class="fc-stage"></div></div>`;
+  cardFilter.bind(view, () => { buildDeck(); rCards(); });
   drawCard();
   view.onclick = e => {
     const f = e.target.closest("[data-f]"); if (f) { FC[f.dataset.f] = f.dataset.val; buildDeck(); rCards(); return; }
@@ -1768,9 +1831,13 @@ function drawCard() {
 function flipCard() { FC.flip = !FC.flip; const f = $(".fc"); if (f) f.classList.toggle("flip", FC.flip); }
 function navCard(d) { FC.i = Math.max(0, Math.min(FC.deck.length, FC.i + d)); FC.flip = false; drawCard(); }
 function rate(v) {
-  const id = FC.deck[FC.i]; if (!id) return; S.cards[id] = v; save();
+  const deck = FC.deck, pos = FC.i, id = deck[pos]; if (!id) return; S.cards[id] = v; save();
   $$(".rate button").forEach(b => b.classList.toggle("on", b.dataset.rate === v));
-  setTimeout(() => { FC.i++; FC.flip = false; drawCard(); const fs = $$(".fstats b"); if (fs.length) { const p = prog(); fs[0].textContent = CARDS.length - p.cm - p.cr - p.cc; fs[1].textContent = p.cr; fs[2].textContent = p.cc; fs[3].textContent = p.cm; } }, 220);
+  setTimeout(() => {
+    if (FC.deck !== deck || FC.i !== pos) return;
+    FC.i++; FC.flip = false;
+    if (CUR === "flashcards") rCards();
+  }, 220);
 }
 document.addEventListener("keydown", e => {
   if (e.target.matches("input, textarea, select")) return;
@@ -1788,12 +1855,13 @@ document.addEventListener("keydown", e => {
 let QS = null;
 const TLAB = { mcq: "QCM", tf: "Vrai ou faux", short: "Réponse courte", match: "Association", order: "Classement chronologique" };
 function startQuiz(kind, ids) {
+  const available = quizPool();
   let list;
-  if (ids) list = ids.map(id => QBY[id]).filter(Boolean);
-  else if (kind === "mix") { list = []; QCATS.forEach(c => { const pool = ALLQ.filter(q => q.c === c.id); list = list.concat(pick(pool.filter(q => !q.gen), 2), pick(pool.filter(q => q.gen), 1)); }); list = shuffle(list.concat(pick(ALLQ.filter(q => list.indexOf(q) < 0), 20 - list.length))); }
-  else if (kind === "err") list = pick(Object.keys(S.qs).filter(id => S.qs[id].last === 0 && QBY[id]).map(id => QBY[id]), 15);
+  if (ids) list = available.filter(q => ids.includes(q.id));
+  else if (kind === "mix") { list = []; QCATS.forEach(c => { const pool = available.filter(q => q.c === c.id); list = list.concat(pick(pool.filter(q => !q.gen), 2), pick(pool.filter(q => q.gen), 1)); }); list = shuffle(list.concat(pick(available.filter(q => list.indexOf(q) < 0), Math.max(0, 20 - list.length)))).slice(0, 20); }
+  else if (kind === "err") list = pick(available.filter(q => S.qs[q.id]?.last === 0), 15);
   else {
-    const pool = ALLQ.filter(q => q.c === kind), hand = pool.filter(q => !q.gen), gen = pool.filter(q => q.gen);
+    const pool = available.filter(q => q.c === kind), hand = pool.filter(q => !q.gen), gen = pool.filter(q => q.gen);
     const h = pick(hand, Math.min(hand.length, 6)); list = h.concat(pick(gen, 10 - h.length));
     if (list.length < 10) list = list.concat(pick(hand.filter(q => list.indexOf(q) < 0), 10 - list.length));
     list = shuffle(list);
@@ -1804,7 +1872,7 @@ function startQuiz(kind, ids) {
   rQuiz(); window.scrollTo(0, 0);
 }
 function rQuiz() {
-  if (PEND) { const s = PEND.start; PEND = null; if (s) { startQuiz(s); return; } }
+  if (PEND) { const s = PEND.start; PEND = null; if (s) { quizFilter.reset(); startQuiz(s); return; } }
   if (!QS) return quizMenu();
   if (QS.i >= QS.list.length) return quizEnd();
   const m = QS.list[QS.i], done = m.ok !== undefined;
@@ -1890,17 +1958,20 @@ function quizEnd() {
   };
 }
 function quizMenu() {
-  const errs = Object.keys(S.qs).filter(id => S.qs[id].last === 0 && QBY[id]).length;
-  const hard = Object.keys(S.qs).filter(id => QBY[id] && S.qs[id].ko > 0).sort((a, b) => (S.qs[b].ko - S.qs[b].ok) - (S.qs[a].ko - S.qs[a].ok)).slice(0, 5);
+  const available = quizPool();
+  const errs = available.filter(q => S.qs[q.id]?.last === 0).length;
+  const hard = available.map(q => q.id).filter(id => S.qs[id]?.ko > 0).sort((a, b) => (S.qs[b].ko - S.qs[b].ok) - (S.qs[a].ko - S.qs[a].ok)).slice(0, 5);
   view.innerHTML = `<div class="wrap">
-  <div class="head"><span class="eyebrow">S'entraîner</span><h1>Quiz</h1><p>Chaque série tire 10 questions au hasard dans une banque de ${ALLQ.length} questions (QCM, vrai ou faux, réponses courtes, associations, classements). Une correction expliquée suit chaque réponse.</p></div>
-  <div class="qcats">${QCATS.map(c => { const r = S.quiz[c.id]; const n = ALLQ.filter(q => q.c === c.id).length;
-    return `<button class="qcat" data-start="${c.id}"><b>${c.n}</b><p>${c.d}</p><div class="bar"><i style="width:${r ? r.best : 0}%"></i></div><div class="sc"><span>${n} questions</span><span>${r ? "meilleur " + r.best + " % · " + r.n + " série" + (r.n > 1 ? "s" : "") : "pas encore fait"}</span></div></button>`; }).join("")}
-    <button class="qcat special" data-start="mix"><b>Examen blanc</b><p>20 questions mélangées de toutes les catégories.</p><div class="bar"><i style="width:${(S.quiz.mix || {}).best || 0}%"></i></div><div class="sc"><span>20 questions</span><span>${S.quiz.mix ? "meilleur " + S.quiz.mix.best + " %" : "pas encore fait"}</span></div></button>
+  <div class="head"><span class="eyebrow">S'entraîner</span><h1>Quiz</h1><p>${available.length} questions disponibles. Chaque série tire jusqu’à 10 questions au hasard (QCM, vrai ou faux, réponses courtes, associations, classements). Une correction expliquée suit chaque réponse.</p></div>
+  ${quizFilter.controls()}
+  <div class="qcats">${QCATS.map(c => { const r = S.quiz[c.id]; const n = available.filter(q => q.c === c.id).length;
+    return `<button class="qcat" data-start="${c.id}"${n ? "" : " disabled"}><b>${c.n}</b><p>${c.d}</p><div class="bar"><i style="width:${r ? r.best : 0}%"></i></div><div class="sc"><span>${n} questions</span><span>${r ? "meilleur " + r.best + " % · " + r.n + " série" + (r.n > 1 ? "s" : "") : "pas encore fait"}</span></div></button>`; }).join("")}
+    <button class="qcat special" data-start="mix"${available.length ? "" : " disabled"}><b>Examen blanc</b><p>Une série mélangée parmi les questions sélectionnées.</p><div class="bar"><i style="width:${(S.quiz.mix || {}).best || 0}%"></i></div><div class="sc"><span>${Math.min(20, available.length)} questions</span><span>${S.quiz.mix ? "meilleur " + S.quiz.mix.best + " %" : "pas encore fait"}</span></div></button>
     <button class="qcat special" data-start="err"${errs ? "" : " disabled style=\"opacity:.5;cursor:default\""}><b>Mes erreurs</b><p>Les questions ratées la dernière fois que tu les as vues.</p><div class="sc"><span>${errs} à refaire</span><span></span></div></button>
   </div>
   ${hard.length ? `<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Tes points faibles</h3><div class="todo">${hard.map(id => { const q = QBY[id]; const txt = q.gen ? (q.term ? GBY[q.term].n : q.ev ? EBY[q.ev].t : "Distinction") : q.q; return `<div class="it"><span>${esc(txt)}</span><span class="cnt">${S.qs[id].ko} erreur${S.qs[id].ko > 1 ? "s" : ""}</span></div>`; }).join("")}</div></div>` : ""}
   </div>`;
+  quizFilter.bind(view, quizMenu);
   view.onclick = e => { const b = e.target.closest("[data-start]"); if (b && !b.disabled) startQuiz(b.dataset.start); };
 }
 
@@ -1938,13 +2009,18 @@ function rFrise() {
 /* ================= BAC ================= */
 const BC = { tab: "sujets", open: null, plan: {}, arg: 0, argSel: [], argDone: false, mt: null };
 const termKeys = id => { const g = GBY[id]; return [norm(g.n)].concat((g.k || []).map(norm)); };
-function newMatch() { const ps = pick(PAIRS, 6); BC.mt = { p: ps, rights: shuffle(ps.map(x => x[1])), user: null }; }
+function newMatch() { const ps = pick(PAIRS.filter(p => bacFilter.matches("pair:" + p[0])), 6); BC.mt = { p: ps, rights: shuffle(ps.map(x => x[1])), user: null }; }
 function rBac() {
   const tabs = [["sujets", "Sujets"], ["assoc", "Notions ↔ exemples"], ["arg", "Construire un argument"], ["methode", "Méthode"]];
   view.innerHTML = `<div class="wrap">
   <div class="head"><span class="eyebrow">Épreuve écrite</span><h1>Entraînement bac</h1><p>Cherche d'abord seul : analyse le sujet, écris ta problématique et ton plan dans le brouillon, puis compare avec le plan proposé.</p></div>
   <div class="tabs">${tabs.map(t => `<button class="${BC.tab === t[0] ? "on" : ""}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
+  ${BC.tab !== "methode" ? bacFilter.controls() : ""}
   <div id="bacbody" style="display:flex;flex-direction:column;gap:22px"></div></div>`;
+  bacFilter.bind(view, () => {
+    BC.open = null; BC.mt = null; BC.arg = 0; BC.argSel = []; BC.argDone = false;
+    rBac();
+  });
   const B = $("#bacbody");
   if (BC.tab === "sujets") BC.open ? bacSubject(B) : bacList(B);
   if (BC.tab === "assoc") bacAssoc(B);
@@ -1959,7 +2035,7 @@ function rBac() {
     if (e.target.closest("#mnew")) { newMatch(); rBac(); return; }
     const ao = e.target.closest("[data-ao]"); if (ao && !BC.argDone) { const i = +ao.dataset.ao; const k = BC.argSel.indexOf(i); if (k < 0) BC.argSel.push(i); else BC.argSel.splice(k, 1); rBac(); return; }
     if (e.target.closest("#aval")) { BC.argDone = true; rBac(); return; }
-    if (e.target.closest("#anext")) { BC.arg = (BC.arg + 1) % ARGS.length; BC.argSel = []; BC.argDone = false; rBac(); }
+    if (e.target.closest("#anext")) { BC.arg = (BC.arg + 1) % bacArguments().length; BC.argSel = []; BC.argDone = false; rBac(); }
   };
   view.oninput = e => {
     if (e.target.id === "draft") {
@@ -1971,7 +2047,9 @@ function rBac() {
   };
 }
 function bacList(B) {
-  B.innerHTML = `<div class="subjects">${BAC.map((b, i) => `<button class="subj" data-subj="${b.id}"><span class="n">${String(i + 1).padStart(2, "0")}</span><span><span class="ty">${b.type}</span><b>${esc(b.t)}</b></span><span class="count">${S.bac[b.id] ? (S.drafts[b.id] ? "brouillon ✓" : "vu") : "→"}</span></button>`).join("")}</div>`;
+  const subjects = BAC.filter(b => bacFilter.matches(b.id));
+  if (!subjects.length) { B.innerHTML = '<div class="empty">Aucun sujet pour cette sélection.</div>'; return; }
+  B.innerHTML = `<div class="subjects">${subjects.map((b, i) => `<button class="subj" data-subj="${b.id}"><span class="n">${String(i + 1).padStart(2, "0")}</span><span><span class="ty">${b.type}</span><b>${esc(b.t)}</b></span><span class="count">${S.bac[b.id] ? (S.drafts[b.id] ? "brouillon ✓" : "vu") : "→"}</span></button>`).join("")}</div>`;
 }
 function bacSubject(B) {
   const b = BAC.find(x => x.id === BC.open), dr = S.drafts[b.id] || "", n = norm(dr);
@@ -1993,6 +2071,7 @@ function bacSubject(B) {
 }
 function bacAssoc(B) {
   if (!BC.mt) newMatch();
+  if (!BC.mt.p.length) { B.innerHTML = '<div class="empty">Aucune association pour cette sélection.</div>'; return; }
   const M = BC.mt, done = !!M.user, good = done ? M.user.filter((u, i) => u === M.p[i][1]).length : 0;
   B.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:14px">
     <div><h3>Relie chaque notion à l'exemple qui l'illustre</h3><p class="mute" style="font-size:.9rem;margin-top:4px">Dans une copie, chaque notion doit être appuyée par un exemple précis et daté.</p></div>
@@ -2002,10 +2081,12 @@ function bacAssoc(B) {
   </div>`;
 }
 function bacArg(B) {
-  const A = ARGS[BC.arg]; const nGood = A.o.filter(o => o[1]).length;
+  const args = bacArguments();
+  if (!args.length) { B.innerHTML = '<div class="empty">Aucun argument pour cette sélection.</div>'; return; }
+  const A = args[BC.arg]; const nGood = A.o.filter(o => o[1]).length;
   const right = A.o.filter((o, i) => o[1] === (BC.argSel.indexOf(i) >= 0)).length;
   B.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:14px">
-    <span class="eyebrow">Argument ${BC.arg + 1}/${ARGS.length}</span>
+    <span class="eyebrow">Argument ${BC.arg + 1}/${args.length}</span>
     <p class="pb">${esc(A.idee)}</p>
     <p class="mute">Sélectionne tous les exemples qui permettent de démontrer cette idée (${nGood} sont pertinents).</p>
     <div style="display:flex;flex-direction:column;gap:8px">${A.o.map((o, i) => { const s = BC.argSel.indexOf(i) >= 0; let c = s ? " sel" : "";
