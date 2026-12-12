@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le logarithme népérien · Spécialité mathématiques</title>
+  <meta name="description" content="Réviser le logarithme népérien en terminale spécialité avec un cours interactif, des quiz et des exercices corrigés jusqu’au niveau bac et défi.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="logarithme.css">
+  <script defer src="logarithme-donnees.js"></script>
+  <script defer src="logarithme.js"></script>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="../index.html">R<span>.</span> / RÉVISIONS</a><button type="button" class="theme-toggle" data-theme-toggle>☾ Mode sombre</button></div></header>
+<main>
+  <p class="breadcrumb"><a href="index.html">← Mathématiques</a><span>Terminale · Spécialité</span></p>
+  <h1>Le logarithme <em>népérien.</em></h1>
+  <nav aria-label="Rubriques du chapitre">
+    <a href="#cours">Cours</a><a href="#ateliers">Ateliers</a><a href="#exercices">Exercices</a><a href="#quiz">Quiz</a><a href="#flashcards">Flashcards</a><a href="#distinctions">Distinctions</a>
+  </nav>
+
+  <section id="cours">
+    <div class="lesson-intro">
+      <div>
+        <p class="eyebrow">Définition</p>
+        <h2>Retrouver un exposant</h2>
+        <p>À quelle puissance faut-il élever <i>e</i> pour obtenir 5 ? Cet exposant a un nom, <strong>ln(5)</strong>. Plus généralement, pour tout réel <i>x</i> strictement positif, ln(<i>x</i>) est l’unique réel <i>y</i> tel que e<sup>y</sup> = <i>x</i>.</p>
+        <p class="formula">y = ln(x) ⇔ e<sup>y</sup> = x</p>
+        <p>Déplace le point de la courbe. À droite de 1, son ordonnée est positive. Entre 0 et 1, elle est négative.</p>
+        <a class="action primary" href="#exercices">Passer aux exercices →</a>
+      </div>
+      <figure class="plot">
+        <figcaption>La courbe de <i>y = ln(x)</i></figcaption>
+        <canvas id="graph" role="img" aria-label="Courbe croissante du logarithme népérien passant par (1 ; 0). Les coordonnées du point se lisent sous la courbe."></canvas>
+        <div class="graph-control"><label for="abscisse">Abscisse <i>x</i></label><output id="coords" for="abscisse"></output></div>
+        <input id="abscisse" type="range" min="0.05" max="4.5" step="0.01" value="2">
+        <label class="inline"><input id="tangente" type="checkbox"> Tracer la tangente au point</label>
+        <p id="slope" hidden></p>
+      </figure>
+    </div>
+    <h2>Fiches de cours</h2>
+    <details open><summary>Domaine, valeurs et signe</summary><div>
+      <p>Dans les réels, ln(u) existe exactement lorsque <b>u &gt; 0</b>. Pour ln(3 − 2x), il faut donc x &lt; 3/2. Le bord 3/2 est exclu.</p>
+      <p>ln(1) = 0, ln(e) = 1 et ln(1/e) = −1. Pour tout réel t, ln(e<sup>t</sup>) = t. Pour x &gt; 0, e<sup>ln(x)</sup> = x.</p>
+      <p>La fonction ln est strictement croissante. En comparant x à 1, on obtient ln(x) &lt; 0 si 0 &lt; x &lt; 1 et ln(x) &gt; 0 si x &gt; 1.</p>
+    </div></details>
+    <details><summary>Transformer un produit, un quotient ou une puissance</summary><div>
+      <p>Pour a &gt; 0 et b &gt; 0, <b>ln(ab) = ln(a) + ln(b)</b> et <b>ln(a/b) = ln(a) − ln(b)</b>. Pour tout entier n, ln(a<sup>n</sup>) = n ln(a). En particulier ln(√a) = ½ ln(a), puisque (√a)² = a.</p>
+      <p>Par exemple, ln(12) − ln(3) = ln(4) = 2 ln(2). Pour ln(a + b), il n’existe pas de règle analogue. Avec a = b = 1, ln(2) est différent de 0.</p>
+      <p><b>Pourquoi le produit devient-il une somme ?</b> Posons u = ln(a) et v = ln(b). Alors e<sup>u+v</sup> = e<sup>u</sup>e<sup>v</sup> = ab. L’unique exposant qui donne ab est donc u + v.</p>
+    </div></details>
+    <details><summary>Résoudre une équation ou une inéquation</summary><div>
+      <p>Écris d’abord les conditions d’existence. Sur ce domaine, ln(u) = ln(v) ⇔ u = v et ln(u) ≤ ln(v) ⇔ u ≤ v. L’exponentielle est aussi strictement croissante, donc ln(u) &lt; k ⇔ 0 &lt; u &lt; e<sup>k</sup>.</p>
+      <p><b>Exemple.</b> Résolvons ln(2x − 1) ≤ 0. Le domaine impose x &gt; ½. Comme 0 = ln(1), il faut aussi 2x − 1 ≤ 1, soit x ≤ 1. La solution est ]½ ; 1].</p>
+    </div></details>
+    <details><summary>Dériver, étudier les variations et la concavité</summary><div>
+      <p>Sur ]0 ; +∞[, ln′(x) = 1/x &gt; 0. Si u est dérivable et strictement positive sur un intervalle, <b>(ln u)′ = u′/u</b>. Ainsi la dérivée de ln(1 + x²) est 2x/(1 + x²).</p>
+      <p>La dérivée seconde de ln est −1/x² &lt; 0. La courbe est concave et reste sous sa tangente en 1, d’équation y = x − 1. Ainsi <b>ln(x) ≤ x − 1</b>, avec égalité seulement pour x = 1.</p>
+      <p>En sens inverse, sur un intervalle où u &gt; 0, une primitive de u′/u est ln(u). Par exemple, ∫<sub>1</sub><sup>3</sup> (1/x) dx = ln(3).</p>
+    </div></details>
+    <details><summary>Limites et croissances comparées</summary><div>
+      <p>Lorsque x → 0<sup>+</sup>, ln(x) → −∞. La droite x = 0 est une asymptote verticale. Lorsque x → +∞, ln(x) → +∞.</p>
+      <p>Pour tout entier n ≥ 1, ln(x)/x<sup>n</sup> → 0 lorsque x → +∞. En posant t = 1/x, on en déduit x<sup>n</sup> ln(x) → 0 lorsque x → 0<sup>+</sup>. Le signe du produit est alors négatif.</p>
+      <p>Près de 1, le taux d’accroissement donne lim<sub>h→0</sub> ln(1 + h)/h = ln′(1) = 1. Par exemple, ln(1 + 3h)/h → 3.</p>
+    </div></details>
+  </section>
+
+  <section id="ateliers" hidden><h2>Ateliers de calcul</h2>
+    <article class="panel"><h3>Composer deux logarithmes</h3><p>Choisis deux facteurs positifs. Compare le logarithme de leur produit avec la somme de leurs logarithmes.</p>
+      <div class="two"><label>Facteur a <input id="factor-a" type="range" min="0.25" max="5" step="0.25" value="2"></label><label>Facteur b <input id="factor-b" type="range" min="0.25" max="5" step="0.25" value="3"></label></div>
+      <output class="calculation" id="product" for="factor-a factor-b"></output>
+    </article>
+    <article class="panel"><h3>Encadrer la solution de x + ln(x) = 2</h3><p>Sur [1 ; 2], f(x) = x + ln(x) − 2 est continue et strictement croissante. Comme f(1) &lt; 0 &lt; f(2), elle a un unique zéro α. À chaque étape, garde la moitié de l’intervalle qui contient α.</p>
+      <div id="bracket"></div>
+    </article>
+  </section>
+  <section id="exercices" hidden><h2>Exercices corrigés</h2><p>Résous l’exercice sur papier. Tu peux demander un indice avant de consulter la correction détaillée.</p>
+    <div class="filters"><label>Notion <select data-topic="exercices"></select></label><label>Niveau <select id="level"></select></label></div>
+    <p id="exercise-count" class="count" aria-live="polite"></p><div id="exercise-list"></div>
+  </section>
+  <section id="quiz" hidden><h2>Quiz de cours</h2><p>Teste une notion ou lance une série mélangée, puis reprends tes erreurs.</p>
+    <div class="filters"><label>Notion <select data-topic="quiz"></select></label></div><div id="quiz-stage" class="panel" aria-live="polite"></div>
+  </section>
+  <section id="flashcards" hidden><h2>Flashcards</h2><p>Formule la réponse à voix haute avant de retourner la carte.</p>
+    <div class="filters"><label>Notion <select data-topic="flashcards"></select></label><label>Cartes <select id="card-status"><option value="">Toutes</option><option value="again">À revoir</option><option value="known">Acquises</option></select></label></div>
+    <div id="card-stage" class="panel" aria-live="polite"></div>
+  </section>
+  <section id="distinctions" hidden><h2>Distinctions et pièges</h2><p>Pour chaque affirmation, cherche la condition manquante ou un contre-exemple.</p>
+    <div class="filters"><label>Notion <select data-topic="distinctions"></select></label></div><div id="trap-list"></div>
+  </section>
+  <noscript><p>Active JavaScript pour manipuler la courbe et utiliser les activités interactives.</p></noscript>
+</main>
+</body></html>
