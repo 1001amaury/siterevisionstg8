@@ -28,3 +28,28 @@ html,body{max-width:100%;overflow-x:clip}
 @media (max-width: 460px) {
   .hggsp .qcats { grid-template-columns: minmax(0, 1fr); }
 }
+
+.revision-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+}
+.revision-filters label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--fg2);
+  font-weight: 600;
+}
+.revision-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+}
+.qcat:disabled { opacity: .55; cursor: default; }
