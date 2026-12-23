@@ -9,3 +9,6 @@ details.card{display:block;padding:0}details.card summary{list-style:none;cursor
 @media(max-width:520px){.hero h1{font-size:clamp(40px,11vw,52px);overflow-wrap:anywhere}}
 html,body{max-width:100%;overflow-x:clip}
 @media(max-width:860px){input,select,textarea{font-size:16px!important}}
+
+.dissertation-topics{margin:0;padding:16px 22px 18px 40px;border-top:1px solid var(--line);line-height:1.5}
+.dissertation-topics li+li{margin-top:8px}
